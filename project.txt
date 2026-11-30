@@ -1,0 +1,88 @@
+포켓몬 위키 프로젝트
+====================
+
+1. 개요
+------
+React 없이 FastAPI와 Jinja2 템플릿으로 HTML 페이지를 서버에서 렌더링합니다.
+포켓몬 데이터는 JSON 파일을 원본으로 관리하고, 시작할 때 ChromaDB에 임베딩하여
+저장합니다. 웹 페이지/API 검색과 MCP 도구가 같은 벡터 검색 서비스를 사용합니다.
+
+2. 아키텍처
+-----------
+
+브라우저
+  ├─ GET /                  FastAPI 라우터 → 포켓몬 목록 → Jinja2 HTML
+  ├─ GET /pokemon/{id}      FastAPI 라우터 → 포켓몬 상세 → Jinja2 HTML
+  └─ GET /search?q=...      FastAPI 라우터 → ChromaDB 유사도 검색 → 검색 결과 HTML
+
+MCP 클라이언트 → /mcp → MCP Streamable HTTP 서버
+                         ├─ search_pokemon(query, limit)
+                         ├─ get_pokemon(pokemon_id)
+                         └─ list_pokemon_types()
+
+app/data/pokedex.json의 898개 항목을 FastEmbed의 다국어 임베딩 모델로 벡터화하고
+ChromaDB 영구 저장소(data/chroma)에 upsert합니다. 바뀐 항목만 재임베딩합니다.
+최초 실행 시 임베딩 모델이 다운로드되며, 이후 벡터 데이터는 로컬에 보존됩니다.
+app/data/pokemon_names_ko.json은 PokeAPI pokemon_species_names.csv의 한국어
+(local_language_id=3) 포켓몬 종 이름 898개를 포함합니다. 이를 통해 도감과 진화
+목록 이름을 한글로 표시하고 한글 이름 검색도 지원합니다. 원본:
+https://github.com/PokeAPI/pokeapi/blob/master/data/v2/csv/pokemon_species_names.csv
+app/data/pokemon_species_ko.json에는 같은 데이터 원본의 한국어 포켓몬 분류가,
+app/data/pokemon_abilities_ko.json에는 PokeAPI ability_names.csv의 한국어 특성명이
+포함됩니다. 상세 페이지, JSON API, ChromaDB 문서에도 번역 내용을 반영합니다.
+화면과 API에는 한국어 도감 설명(description_ko)을 함께 제공합니다. 현재 원본에는
+영어 설명만 있으므로 한국어 설명은 타입, 지역, 키, 몸무게, 기본 능력치에서 생성한
+사실 기반 요약이며, 원본 영어 설명은 상세 페이지에서 따로 확인할 수 있습니다.
+
+3. 화면 UI 파일 구성
+--------------------
+
+app/templates/base.html       공통 레이아웃, 내비게이션, 검색창
+app/templates/index.html      포켓몬 도감 첫 화면, 타입 필터, 지역 안내
+app/templates/search.html     벡터 유사도 검색 결과
+app/templates/detail.html     포켓몬 상세 정보
+app/static/css/style.css      반응형 화면 스타일
+
+4. 프로젝트 구조
+----------------
+
+app/
+  main.py                      FastAPI 앱, 생명주기, 라우트 연결
+  data/pokedex.json            제공된 전체 포켓몬 원본 데이터
+  data/pokemon_names_ko.json   한국어 포켓몬 이름 898종
+  data/pokemon_species_ko.json 한국어 포켓몬 분류 898종
+  data/pokemon_abilities_ko.json 한국어 특성명 286개
+  mcp_server.py                MCP 서버, 도구 등록
+  routers/
+    pages.py                   HTML 페이지 라우트
+    api.py                     JSON API 라우트
+  services/
+    pokemon_service.py         원본 데이터 조회 및 타입/이름 필터
+    vector_store.py            ChromaDB 초기화, 임베딩, 유사도 검색
+  templates/                   Jinja2 HTML 템플릿
+  static/css/style.css         브라우저 스타일
+data/chroma/                    자동 생성되는 영구 벡터 저장소
+requirements.txt               실행 라이브러리 (FastEmbed 다국어 임베딩 포함)
+project.txt                    이 아키텍처와 파일 구성 안내
+
+5. 실행 방법 (Windows PowerShell)
+---------------------------------
+
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+uvicorn app.main:app --reload
+
+브라우저에서 http://127.0.0.1:8000 을 엽니다.
+MCP Streamable HTTP 연결 주소는 http://127.0.0.1:8000/mcp/ 입니다.
+JSON API는 /api/pokemon, /api/pokemon/{id}, /api/search?q=검색어 입니다.
+
+6. 데이터 확장
+--------------
+
+app/data/pokedex.json을 수정한 뒤 서버를 다시 시작하면 변경 항목이 ChromaDB에
+반영됩니다. 원본은 1세대부터 8세대까지 898종을 포함합니다. 이미지 URL은 원본
+데이터가 제공하는 이미지 서버를 사용합니다. 원본 저장소의 저작권과 사용 조건을
+확인한 뒤 적절한 범위에서 사용하세요. 제공된 파일은 Purukitto/pokemon-data.json
+저장소의 pokedex.json과 동일한 내용이며, 한글 이름은 PokeAPI의 한국어 종 이름에서
+가져옵니다.

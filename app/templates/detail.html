@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}{{ pokemon.name_ko }} ({{ pokemon.name_en }}) — 포켓위키{% endblock %}
+{% block content %}
+<section class="section detail-page">
+  <a class="back-link" href="/">← 도감으로 돌아가기</a>
+  <article class="detail-card">
+    <div class="detail-art">
+      {% if pokemon.image %}<img src="{{ pokemon.image }}" alt="{{ pokemon.name_ko }}">{% endif %}
+    </div>
+    <div class="detail-content">
+      <span class="eyebrow">{{ pokemon.region }} · 제{{ pokemon.generation }}세대</span>
+      <p class="detail-number">No.{{ "%03d"|format(pokemon.number) }}</p>
+      <h1>{{ pokemon.name_ko }}</h1>
+      <p class="detail-english">{{ pokemon.name_en }}</p>
+      <p class="detail-local-names">{{ pokemon.name_ja }}{% if pokemon.name_zh %} · {{ pokemon.name_zh }}{% endif %}</p>
+      <div class="types">{% for item_type in pokemon.types %}<span class="type-pill type-{{ item_type }}">{{ item_type }}</span>{% endfor %}</div>
+      <section class="description-section">
+        <h2>도감 설명</h2>
+        <p class="detail-description">{{ pokemon.description_ko }}</p>
+        {% if pokemon.description %}
+        <details class="original-description">
+          <summary>영어 원문 보기</summary>
+          <p>{{ pokemon.description }}</p>
+        </details>
+        {% endif %}
+      </section>
+      <div class="detail-facts">
+        <div><span>키</span><strong>{{ pokemon.height }}</strong></div>
+        <div><span>몸무게</span><strong>{{ pokemon.weight }}</strong></div>
+        <div><span>지방</span><strong>{{ pokemon.region }}</strong></div>
+        <div><span>분류</span><strong>{{ pokemon.species_ko or "-" }}</strong></div>
+        <div class="fact-wide"><span>특성</span><strong>{{ pokemon.abilities_ko|join(", ") or "-" }}</strong></div>
+      </div>
+      <section class="stats">
+        <h2>기본 능력치</h2>
+        {% for stat in pokemon.base_ko %}
+        <div class="stat-row"><span>{{ stat.name }}</span><strong>{{ stat.value }}</strong><progress class="stat-progress" value="{{ stat.value }}" max="255">{{ stat.value }}</progress></div>
+        {% endfor %}
+      </section>
+      <section class="evolution">
+        <h2>진화</h2>
+        {% if pokemon.evolutions %}
+        <div class="evolution-list">
+          {% for evolution in pokemon.evolutions %}
+          <a href="/pokemon/{{ evolution.id }}">{{ evolution.name }} <small>{{ evolution.condition }}</small></a>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p>진화 정보가 없어요.</p>
+        {% endif %}
+      </section>
+    </div>
+  </article>
+</section>
+{% endblock %}

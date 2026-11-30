@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ query }} 검색 결과 — 포켓위키{% endblock %}
+{% block content %}
+<section class="section search-page">
+  <span class="eyebrow">VECTOR SEARCH</span>
+  <h1 class="page-title">“{{ query }}” 검색 결과</h1>
+  <p class="section-description">포켓몬 설명과 타입 정보를 바탕으로 가까운 항목을 찾았어요.</p>
+  <div class="pokemon-grid">
+    {% for item in results %}
+    <a class="pokemon-card" href="/pokemon/{{ item.id }}">
+      <div class="pokemon-art">{% if item.image %}<img src="{{ item.image }}" alt="{{ item.name_ko }}" loading="lazy">{% endif %}</div>
+      <div class="pokemon-meta">
+        <h2>{{ item.name_ko }}</h2>
+        <span class="number">
+          {% if item.match_type == "name" %}이름 일치
+          {% elif item.match_type == "type" %}타입 일치
+          {% else %}유사도 {{ "%.0f"|format(item.similarity * 100) }}%{% endif %}
+        </span>
+      </div>
+      <p class="english-name">{{ item.name_en }} · {{ item.region }}</p>
+      <div class="types">
+        {% for item_type in item.types.split(", ") %}<span class="type-pill type-{{ item_type }}">{{ item_type }}</span>{% endfor %}
+      </div>
+      <p class="result-description">{{ item.description_ko }}</p>
+    </a>
+    {% else %}
+    <p class="empty-state">검색어를 입력하면 관련 포켓몬을 찾을 수 있어요.</p>
+    {% endfor %}
+  </div>
+  <a class="back-link" href="/">← 도감으로 돌아가기</a>
+</section>
+{% endblock %}

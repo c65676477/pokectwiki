@@ -1,0 +1,6 @@
+fastapi
+uvicorn[standard]
+jinja2
+chromadb
+fastembed
+mcp>=1.26,<2

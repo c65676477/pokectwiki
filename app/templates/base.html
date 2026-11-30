@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8fc">
+  <title>{% block title %}포켓위키{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='/css/style.css') }}?v=2">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <header class="topbar">
+    <div class="wrap nav">
+      <a class="brand" href="/"><span class="ball" aria-hidden="true"></span>포켓위키</a>
+      <nav class="nav-links" aria-label="주요 메뉴">
+        <a href="/#pokedex">포켓몬 도감</a>
+        <a href="/#regions">지방 탐험</a>
+        <a href="/#discover">오늘의 발견</a>
+      </nav>
+      <form class="nav-search" action="/search" method="get">
+        <button aria-label="유사도 검색" type="submit">⌕</button>
+        <input name="q" type="search" placeholder="궁금한 포켓몬을 검색" required>
+      </form>
+    </div>
+  </header>
+  <main class="wrap">
+    {% block content %}{% endblock %}
+  </main>
+  <footer>
+    <div class="wrap"><strong>포켓위키</strong> · 팬을 위한 비공식 팬 페이지입니다. Pokémon 및 관련 캐릭터는 각 권리자에게 권리가 있습니다.</div>
+  </footer>
+</body>
+</html>
