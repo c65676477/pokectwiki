@@ -53,3 +53,4 @@
 이 저장소는 [Bulbapedia](https://bulbapedia.bulbagarden.net/wiki/Main_Page)와 [포켓몬 데이터베이스](https://pokemondb.net) 등에서 수집한 데이터를 정리한 것에 불과합니다.
 #pokemonprojcet
 #pokemonprojcet
+# pokemonprojcet
