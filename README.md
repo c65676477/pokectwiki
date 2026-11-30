@@ -19,3 +19,4 @@ python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
 
 이 저장소는 애플리케이션 소스 코드입니다. GitHub 저장소만으로는 FastAPI 서버가 실행되지 않으므로, 공개 서비스로 운영하려면 Python 웹 애플리케이션을 지원하는 호스팅 환경에 배포해야 합니다.
 # pokectwiki
+# pokectwiki
